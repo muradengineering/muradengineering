@@ -1,89 +1,75 @@
+export const runtime = "nodejs";
+
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+
+const TO_EMAIL =
+  "customer-support@547a2009-121d-4ded-af82-cc4ebe5ba5d5.mail.conversations.godaddy.com";
+
+function clean(v: unknown) {
+  return String(v ?? "").trim();
+}
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
 
-    const name = String(body.name ?? "").trim();
-    const email = String(body.email ?? "").trim();
-    const phone = String(body.phone ?? "").trim();
-    const service = String(body.service ?? "General").trim();
-    const message = String(body.message ?? "").trim();
+    const name = clean(body?.name);
+    const fromEmail = clean(body?.email);
+    const service = clean(body?.service) || "General";
+    const message = clean(body?.message);
 
-    if (!name || !email || !message) {
+    if (!name || !fromEmail || !message) {
       return NextResponse.json(
-        { ok: false, error: "Name, email, and message are required." },
+        { success: false, error: "Missing required fields (name, email, message)." },
         { status: 400 }
       );
     }
 
-    const host = process.env.SMTP_HOST!;
-    const port = Number(process.env.SMTP_PORT || "587");
-    const secure = String(process.env.SMTP_SECURE || "false") === "true";
+    const smtpUser = process.env.SMTP_USER;
+    const smtpPass = process.env.SMTP_PASS;
 
-    const user = process.env.SMTP_USER!;
-    const pass = process.env.SMTP_PASS!;
-    const toEmail = process.env.LEADS_TO_EMAIL || "support@muradengineering.com";
-    const fromEmail = process.env.LEADS_FROM_EMAIL || user;
-
-    if (!host || !user || !pass) {
+    if (!smtpUser || !smtpPass) {
       return NextResponse.json(
-        { ok: false, error: "SMTP is not configured on the server." },
+        { success: false, error: "Missing SMTP_USER or SMTP_PASS in env." },
         { status: 500 }
       );
     }
 
     const transporter = nodemailer.createTransport({
-      host,
-      port,
-      secure,
-      auth: { user, pass },
+      host: "smtp.gmail.com",
+      port: 587,
+      secure: false,
+      auth: { user: smtpUser, pass: smtpPass },
     });
 
-    const subject = `New Lead - ${service} | ${name}`;
-
-    const text = `
-New lead received:
-
-Name: ${name}
-Email: ${email}
-Phone: ${phone || "-"}
-Service: ${service}
-
-Message:
-${message}
-`.trim();
-
-    const html = `
-      <h2>New Lead Received</h2>
-      <p><b>Name:</b> ${escapeHtml(name)}</p>
-      <p><b>Email:</b> ${escapeHtml(email)}</p>
-      <p><b>Phone:</b> ${escapeHtml(phone || "-")}</p>
-      <p><b>Service:</b> ${escapeHtml(service)}</p>
-      <p><b>Message:</b><br/>${escapeHtml(message).replace(/\n/g, "<br/>")}</p>
-    `;
+    // Helpful: verify connection (optional)
+    // await transporter.verify();
 
     await transporter.sendMail({
-      from: fromEmail,
-      to: toEmail,
-      replyTo: email, // so Murad can reply directly to the user
-      subject,
-      text,
-      html,
+      from: `"Murad Engineering" <${smtpUser}>`,
+      to: TO_EMAIL,
+      replyTo: fromEmail,
+      subject: `New Contact Request — ${service}`,
+      text: `Name: ${name}\nEmail: ${fromEmail}\nService: ${service}\n\nMessage:\n${message}`,
+      html: `
+        <h2>New Contact Form Submission</h2>
+        <p><strong>Name:</strong> ${name}</p>
+        <p><strong>Email:</strong> ${fromEmail}</p>
+        <p><strong>Service:</strong> ${service}</p>
+        <p><strong>Message:</strong></p>
+        <p style="white-space: pre-line;">${message}</p>
+      `,
     });
 
-    return NextResponse.json({ ok: true });
-  } catch (err) {
-    return NextResponse.json({ ok: false, error: "Server error" }, { status: 500 });
-  }
-}
+    console.log("✅ Lead email sent to:", TO_EMAIL);
 
-function escapeHtml(input: string) {
-  return input
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
+    return NextResponse.json({ success: true }, { status: 200 });
+  } catch (error: any) {
+    console.error("❌ Lead email route error:", error?.message || error, error);
+    return NextResponse.json(
+      { success: false, error: error?.message || "Internal Server Error" },
+      { status: 500 }
+    );
+  }
 }

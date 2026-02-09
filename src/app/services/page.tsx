@@ -8,83 +8,108 @@ import {
   FaCode,
   FaTools,
   FaCheckCircle,
+  FaClipboardList,
 } from "react-icons/fa";
 
 const services = [
   {
-    title: "Construction",
+    title: "Engineering Management & Consulting",
+    icon: <FaClipboardList />,
+    bullets: [
+      "Project planning, budgeting, and scheduling",
+      "Vendor & contractor coordination",
+      "Technical oversight and quality assurance",
+      "Risk management and compliance guidance",
+      "Owner’s representative services",
+    ],
+    cta: "Request consulting",
+  },
+  {
+    title: "Construction Management",
     icon: <FaHardHat />,
     bullets: [
-      "Residential & commercial construction",
-      "Renovations, upgrades, and remodeling",
-      "Planning, execution, and site coordination",
-      "Quality checks and clean handover",
+      "End-to-end construction project management",
+      "Contractor selection & site coordination",
+      "Renovation and upgrade oversight",
+      "Schedule, cost, and quality control",
+      "Final inspection and structured handover",
     ],
+    cta: "Discuss construction",
   },
   {
-    title: "Electrical",
+    title: "Electrical Systems Management",
     icon: <FaBolt />,
     bullets: [
-      "Wiring, lighting, and installations",
-      "Panels, breakers, troubleshooting",
-      "Compliance-focused safety practices",
-      "Fast response for urgent issues",
+      "Electrical scope planning and supervision",
+      "Vendor coordination and safety compliance",
+      "Panel, lighting, and system oversight",
+      "Issue resolution and escalation management",
+      "Code compliance and documentation",
     ],
+    cta: "Discuss electrical",
   },
   {
-    title: "Mechanical",
+    title: "Mechanical & HVAC Management",
     icon: <FaCogs />,
     bullets: [
-      "Mechanical system installation & support",
-      "HVAC planning and maintenance",
-      "Equipment setup and optimization",
-      "Preventive maintenance programs",
+      "Mechanical system planning and coordination",
+      "HVAC lifecycle planning and maintenance",
+      "Equipment commissioning oversight",
+      "Preventive maintenance strategy",
+      "Performance optimization consulting",
     ],
+    cta: "Discuss mechanical",
   },
   {
-    title: "Plumbing",
+    title: "Plumbing Systems Oversight",
     icon: <FaFaucet />,
     bullets: [
-      "Plumbing installation and repairs",
-      "Commercial & residential maintenance",
-      "Leak detection and fast fixes",
-      "Reliable service and clean finish",
+      "Plumbing scope planning and supervision",
+      "Leak diagnostics and resolution strategy",
+      "Contractor coordination and scheduling",
+      "Quality assurance, testing, and sign-off",
+      "Residential & commercial systems support",
     ],
+    cta: "Discuss plumbing",
   },
   {
-    title: "Software",
+    title: "Digital Systems & Process Consulting",
     icon: <FaCode />,
     bullets: [
-      "Websites and internal dashboards",
-      "Automation and business tools",
-      "Custom portals and integrations",
-      "Modern, scalable solutions",
+      "Business process automation consulting",
+      "Internal tools and dashboards",
+      "System integrations and custom portals",
+      "Technical architecture guidance",
+      "Scalable, maintainable solutions",
     ],
+    cta: "Discuss software",
   },
   {
-    title: "Maintenance",
+    title: "Facilities & Asset Management",
     icon: <FaTools />,
     bullets: [
-      "On-call maintenance support",
-      "Preventive checks and inspections",
-      "Repairs and ongoing upgrades",
-      "Single partner for multiple needs",
+      "Preventive maintenance planning",
+      "Vendor and service coordination",
+      "Asset lifecycle tracking and reporting",
+      "Emergency response management",
+      "Single point of accountability",
     ],
+    cta: "Discuss maintenance",
   },
 ];
 
 const steps = [
   {
-    title: "Share your requirement",
-    desc: "Tell us what you need. Photos, site details, and timeline help us estimate accurately.",
+    title: "Share your goals",
+    desc: "Tell us what you’re trying to achieve. Site details, constraints, and timeline help us plan the right approach.",
   },
   {
-    title: "Estimate & plan",
-    desc: "We confirm scope, budget, schedule, and safety requirements before starting.",
+    title: "Scope & delivery plan",
+    desc: "We define scope, align budget, build a schedule, coordinate stakeholders, and lock in expectations before execution.",
   },
   {
-    title: "Execute & deliver",
-    desc: "We deliver quality work with updates, then handover with final checks.",
+    title: "Manage & deliver",
+    desc: "We coordinate teams, track progress, ensure quality, and close out with documentation and a structured handover.",
   },
 ];
 
@@ -97,7 +122,8 @@ export default function ServicesPage() {
         <div className="container">
           <h1 className="fw-bold mb-2">Services</h1>
           <p className="text-muted mb-0">
-            End-to-end engineering solutions — construction, MEP, maintenance, and software.
+            Engineering consulting & project management — from planning and coordination to execution
+            across construction, MEP, maintenance, and software.
           </p>
         </div>
       </header>
@@ -122,14 +148,24 @@ export default function ServicesPage() {
                     ))}
                   </ul>
 
-                  <div className="mt-3">
+                  <div className="mt-3 d-flex gap-2 flex-wrap">
                     <Link href="/contact" className="btn btn-outline-primary">
-                      Request this service
+                      {s.cta ?? "Request a consultation"}
+                    </Link>
+                    <Link href="/contact" className="btn btn-primary">
+                      Get a Quote
                     </Link>
                   </div>
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Mini positioning line */}
+          <div className="text-center mt-5">
+            <p className="text-muted mb-0">
+              We don’t just build — we plan, manage, and deliver projects with clarity and accountability.
+            </p>
           </div>
         </div>
       </section>
@@ -140,7 +176,7 @@ export default function ServicesPage() {
           <div className="text-center mb-4">
             <h2 className="fw-bold mb-2">How we work</h2>
             <p className="text-muted mb-0">
-              Simple process. Clear communication. Reliable delivery.
+              Consulting-first. Clear scope. Tight coordination. Reliable delivery.
             </p>
           </div>
 
@@ -164,7 +200,7 @@ export default function ServicesPage() {
 
           <div className="text-center mt-5">
             <Link href="/contact" className="btn btn-primary btn-lg btn-glow">
-              Get a Quote
+              Request a Consultation
             </Link>
           </div>
         </div>
@@ -174,8 +210,10 @@ export default function ServicesPage() {
       <section className="py-5 border-top">
         <div className="container d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div>
-            <div className="fw-bold fs-4">Need help with a project?</div>
-            <div className="text-muted">Let’s discuss scope, timeline, and estimate.</div>
+            <div className="fw-bold fs-4">Need help managing a project?</div>
+            <div className="text-muted">
+              Let’s align on scope, timeline, stakeholders, and a delivery plan.
+            </div>
           </div>
           <Link href="/contact" className="btn btn-primary btn-lg btn-glow">
             Contact Us

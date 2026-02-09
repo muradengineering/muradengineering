@@ -2,28 +2,61 @@
 
 import Navbar from "@/components/Navbar";
 import { useState } from "react";
-import { FaWhatsapp, FaPhoneAlt, FaEnvelope } from "react-icons/fa";
+import { FaCheckCircle, FaClipboardList, FaClock, FaShieldAlt } from "react-icons/fa";
 
 const SERVICES = [
-  "Construction",
-  "Electrical",
-  "Mechanical",
-  "Plumbing",
-  "Software",
-  "Maintenance",
+  "Engineering Management & Consulting",
+  "Construction Management",
+  "Electrical Systems Management",
+  "Mechanical & HVAC Management",
+  "Plumbing Systems Oversight",
+  "Facilities & Asset Management",
+  "Digital Systems & Process Consulting",
   "General",
+];
+
+const CHECKLIST = [
+  "Project type (consulting / construction / MEP / software)",
+  "Location or site details (if applicable)",
+  "Timeline and any deadlines",
+  "Budget range (rough estimate is okay)",
+  "Photos, drawings, or scope docs (optional)",
+];
+
+const NEXT_STEPS = [
+  {
+    title: "We review your request",
+    desc: "We’ll review your scope and follow up by email if we need clarification.",
+    icon: <FaClipboardList />,
+  },
+  {
+    title: "You get a plan",
+    desc: "We propose an approach, timeline, and estimate — focused on outcomes and risk reduction.",
+    icon: <FaShieldAlt />,
+  },
+  {
+    title: "Kickoff & delivery",
+    desc: "Once aligned, we coordinate stakeholders and deliver with clear updates until closeout.",
+    icon: <FaClock />,
+  },
 ];
 
 export default function ContactPage() {
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState<null | "ok" | "err">(null);
+  const [errorMsg, setErrorMsg] = useState<string>("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
     setDone(null);
+    setErrorMsg("");
 
-    const form = new FormData(e.currentTarget);
+    // ✅ capture the form element BEFORE any await
+    const formEl = e.currentTarget;
+
+    // ✅ build payload from the captured form
+    const form = new FormData(formEl);
     const payload = Object.fromEntries(form.entries());
 
     try {
@@ -33,20 +66,26 @@ export default function ContactPage() {
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) throw new Error("Failed");
-      (e.currentTarget as HTMLFormElement).reset();
+      // ✅ always try to parse response (even on 200) so we can trust "success"
+      const data: any = await res.json().catch(() => ({}));
+
+      if (!res.ok || data?.success === false) {
+        throw new Error(data?.error || `Request failed (${res.status})`);
+      }
+
+      // ✅ reset form safely using captured reference
+      formEl.reset();
       setDone("ok");
-    } catch {
+    } catch (err: any) {
+      console.error("Submit UI error:", err);
+      setErrorMsg(err?.message || "Something went wrong. Please try again.");
       setDone("err");
     } finally {
       setLoading(false);
     }
   }
 
-  // TODO: replace these with real values
-  const phone = "+1XXXXXXXXXX";
-  const whatsapp = "+1XXXXXXXXXX";
-  const email = "info@muradengineering.com";
+  const email = "muradengineering26@gmail.com";
 
   return (
     <>
@@ -83,12 +122,7 @@ export default function ContactPage() {
                     <input name="email" type="email" className="form-control" required />
                   </div>
 
-                  <div className="col-md-6">
-                    <label className="form-label">Phone</label>
-                    <input name="phone" className="form-control" />
-                  </div>
-
-                  <div className="col-md-6">
+                  <div className="col-md-12">
                     <label className="form-label">Service</label>
                     <select name="service" className="form-select" defaultValue="General">
                       {SERVICES.map((s) => (
@@ -101,7 +135,13 @@ export default function ContactPage() {
 
                   <div className="col-12">
                     <label className="form-label">Message *</label>
-                    <textarea name="message" className="form-control" rows={5} required />
+                    <textarea
+                      name="message"
+                      className="form-control"
+                      rows={5}
+                      required
+                      placeholder="Tell us what you’re trying to achieve, your timeline, and any constraints…"
+                    />
                   </div>
 
                   <div className="col-12 d-grid">
@@ -121,7 +161,7 @@ export default function ContactPage() {
                   {done === "err" && (
                     <div className="col-12">
                       <div className="alert alert-danger mb-0">
-                        Something went wrong. Please try again.
+                        {errorMsg || "Something went wrong. Please try again."}
                       </div>
                     </div>
                   )}
@@ -129,24 +169,33 @@ export default function ContactPage() {
               </div>
             </div>
 
-            {/* Contact info + quick actions */}
+            {/* Right column */}
             <div className="col-lg-5">
               <div className="card card-soft p-4 p-md-5 mb-4">
-                <h5 className="fw-bold mb-3">Quick Actions</h5>
+                <h5 className="fw-bold mb-2">To get an accurate estimate, include:</h5>
+                <ul className="text-muted mb-0 ps-3">
+                  {CHECKLIST.map((x) => (
+                    <li key={x} className="mb-2">
+                      {x}
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-                <div className="d-grid gap-2">
-                  <a className="btn btn-success btn-lg" href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`}>
-                    <FaWhatsapp className="me-2" />
-                    WhatsApp
-                  </a>
-                  <a className="btn btn-outline-dark btn-lg" href={`tel:${phone}`}>
-                    <FaPhoneAlt className="me-2" />
-                    Call Now
-                  </a>
-                  <a className="btn btn-outline-primary btn-lg" href={`mailto:${email}`}>
-                    <FaEnvelope className="me-2" />
-                    Email
-                  </a>
+              <div className="card card-soft p-4 p-md-5 mb-4">
+                <h5 className="fw-bold mb-3">What happens next</h5>
+                <div className="d-flex flex-column gap-3">
+                  {NEXT_STEPS.map((s) => (
+                    <div key={s.title} className="d-flex gap-3 align-items-start">
+                      <div className="icon-pill text-primary">
+                        <FaCheckCircle />
+                      </div>
+                      <div>
+                        <div className="fw-semibold">{s.title}</div>
+                        <div className="text-muted small">{s.desc}</div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 
@@ -156,12 +205,16 @@ export default function ContactPage() {
                   <div className="mb-2">
                     <span className="fw-semibold text-dark">Email:</span> {email}
                   </div>
-                  <div className="mb-2">
-                    <span className="fw-semibold text-dark">Phone:</span> {phone}
-                  </div>
                   <div className="mb-0">
                     <span className="fw-semibold text-dark">Hours:</span> Mon–Sat, 9AM–6PM
                   </div>
+                </div>
+
+                <hr className="my-3" />
+
+                <div className="text-muted small">
+                  We focus on engineering consulting and management — planning, coordination, and
+                  technical oversight — with execution support as needed.
                 </div>
               </div>
             </div>

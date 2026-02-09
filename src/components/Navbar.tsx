@@ -74,9 +74,6 @@ export default function Navbar() {
           </ul>
 
           <div className="d-flex ms-lg-3 gap-2">
-            <a className="btn btn-outline-light" href="tel:+1XXXXXXXXXX">
-              Call
-            </a>
 
             <Link href="/contact" className="btn btn-primary btn-glow">
               Request a Quote

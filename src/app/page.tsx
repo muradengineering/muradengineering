@@ -179,8 +179,7 @@ export default function Home() {
             </div>
             <div className="col-md-3">
               <div className="fw-semibold mb-2">Get in touch</div>
-              <a className="d-block text-decoration-none text-muted" href="mailto:info@muradengineering.com">info@muradengineering.com</a>
-              <a className="d-block text-decoration-none text-muted" href="tel:+1XXXXXXXXXX">+1 (XXX) XXX-XXXX</a>
+              <a className="d-block text-decoration-none text-muted" href="mailto:muradengineering26@gmail.com">muradengineering26@gmail.com</a>
             </div>
           </div>
           <div className="text-muted small mt-4">© {new Date().getFullYear()} Murad Engineering. All rights reserved.</div>
