@@ -25,6 +25,18 @@ const services = [
     cta: "Request consulting",
   },
   {
+    title: "Design Management",
+    icon: <FaClipboardList />,
+    bullets: [
+      "End-to-end design project management",
+      "Site report, site selections and due diligence analysis",
+      "Design team selection, coordination  and permitting support",
+      "Design review, quality assurance and compliance",
+      "Final inspection and documentation"
+    ],
+    cta: "Discuss design",
+  },
+  {
     title: "Construction Management",
     icon: <FaHardHat />,
     bullets: [
